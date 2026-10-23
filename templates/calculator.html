@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Specific Pesticide & Fertilizer Dosage Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50">
+
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3">
+                <div class="bg-emerald-600 text-white p-2 rounded-xl">
+                    <i data-lucide="sprout" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-emerald-950">CropProtect AI</h1>
+                    <p class="text-xs text-emerald-600">Specific Dosage Calculator</p>
+                </div>
+            </a>
+            <nav class="flex items-center gap-6 font-medium text-sm text-gray-700">
+                <a href="/" class="hover:text-emerald-700">AI Scanner</a>
+                <a href="/crops" class="hover:text-emerald-700">Disease Library</a>
+                <a href="/calculator" class="text-emerald-700 font-bold border-b-2 border-emerald-600 pb-1">Dosage Calculator</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8 space-y-8">
+        <div>
+            <h2 class="text-3xl font-extrabold text-gray-900">Specific Crop Spray & Dosage Calculator</h2>
+            <p class="text-sm text-gray-600 mt-1">Calculate exact chemical quantities, water volumes, spray pumps, and treatment costs per acre.</p>
+        </div>
+
+        <div class="agri-card p-8 space-y-6">
+            <form onsubmit="calculateSpecificDosage(event)" class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+                
+                <!-- Crop Selection -->
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Select Crop</label>
+                    <select id="cropSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none font-semibold text-gray-800">
+                        <option value="Corn">Corn (Maize)</option>
+                        <option value="Tomato">Tomato</option>
+                        <option value="Potato">Potato</option>
+                        <option value="Apple">Apple</option>
+                        <option value="Grape">Grape</option>
+                        <option value="Pepper">Bell Pepper</option>
+                    </select>
+                </div>
+
+                <!-- Chemical Selection -->
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Select Chemical / Fungicide</label>
+                    <select id="chemicalSelect" onchange="updateRecommendedDose()" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none font-semibold text-gray-800">
+                        <option value="mancozeb">Mancozeb 75% WP (Contact Fungicide)</option>
+                        <option value="ridomil">Ridomil Gold (Metalaxyl + Mancozeb)</option>
+                        <option value="propiconazole">Propiconazole 25% EC (Systemic Fungicide)</option>
+                        <option value="copper">Copper Oxychloride 50% WP</option>
+                        <option value="chlorothalonil">Chlorothalonil 75% WP</option>
+                        <option value="neem">Neem Oil Extract (Organic 10,000 PPM)</option>
+                    </select>
+                </div>
+
+                <!-- Equipment Selection -->
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Spraying Equipment</label>
+                    <select id="equipSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none font-semibold text-gray-800">
+                        <option value="15">Knapsack Battery Pump (15 Liters)</option>
+                        <option value="200">Heavy Spray Drum (200 Liters)</option>
+                        <option value="400">Tractor Boom Sprayer (400 Liters)</option>
+                    </select>
+                </div>
+
+                <!-- Land Area Input -->
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Land Area Value</label>
+                    <input type="number" id="areaValue" step="0.1" value="1.0" min="0.1" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <!-- Land Area Unit -->
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Area Unit</label>
+                    <select id="areaUnit" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none font-semibold text-gray-800">
+                        <option value="acre">Acres</option>
+                        <option value="hectare">Hectares (1 Ha = 2.47 Acres)</option>
+                        <option value="guntha">Guntha (1 Acre = 40 Guntha)</option>
+                    </select>
+                </div>
+
+                <!-- Dosage Rate Per Liter -->
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Dosage Concentration (per Liter)</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="doseRate" step="0.1" value="2.0" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <span id="doseUnitLabel" class="bg-gray-100 border border-gray-300 rounded-xl px-3 flex items-center font-bold text-xs text-gray-700">g/L</span>
+                    </div>
+                </div>
+
+                <div class="md:col-span-3">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow transition text-base">Compute Specific Spray Recipe</button>
+                </div>
+            </form>
+
+            <!-- Comprehensive Recipe Output -->
+            <div id="calcResult" class="hidden bg-emerald-50/80 border border-emerald-200 rounded-2xl p-6 space-y-6">
+                <div class="flex items-center justify-between border-b border-emerald-200 pb-3">
+                    <h4 class="font-extrabold text-emerald-950 text-lg flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-6 h-6 text-emerald-600"></i> Calculated Spray Recipe Details
+                    </h4>
+                    <span id="cropNameBadge" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full">Corn</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-emerald-100">
+                        <span class="text-xs text-gray-500 font-semibold uppercase block">Total Water Required</span>
+                        <p id="waterResult" class="text-2xl font-extrabold text-emerald-700 mt-1">200 Liters</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-emerald-100">
+                        <span class="text-xs text-gray-500 font-semibold uppercase block">Total Chemical Needed</span>
+                        <p id="chemResult" class="text-2xl font-extrabold text-emerald-700 mt-1">400 Grams</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-emerald-100">
+                        <span class="text-xs text-gray-500 font-semibold uppercase block">Dose per Pump Tank</span>
+                        <p id="pumpDoseResult" class="text-2xl font-extrabold text-emerald-700 mt-1">30 Grams / Tank</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-emerald-100">
+                        <span class="text-xs text-gray-500 font-semibold uppercase block">Estimated Chemical Cost</span>
+                        <p id="costResult" class="text-2xl font-extrabold text-emerald-700 mt-1">₹ 350 INR</p>
+                    </div>
+                </div>
+
+                <!-- Safety Guidelines -->
+                <div class="bg-white p-4 rounded-xl border border-emerald-200 text-xs text-gray-700 space-y-2">
+                    <h5 class="font-bold text-emerald-950 uppercase tracking-wider flex items-center gap-1.5">
+                        <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i> Safe Chemical Application Guidelines:
+                    </h5>
+                    <ul class="list-disc list-inside space-y-1 text-gray-600">
+                        <li>Spray early in the morning (6:00 AM - 9:00 AM) or late afternoon (4:00 PM - 6:00 PM) to avoid sun evaporation.</li>
+                        <li>Always wear protective gloves, mask, and full-sleeve clothing while mixing chemicals.</li>
+                        <li>Do not spray when wind speeds exceed 15 km/h to prevent spray drift to adjacent non-target crops.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const chemRates = {
+            'mancozeb': { rate: 2.0, unit: 'g/L', costPerUnit: 0.8 },
+            'ridomil': { rate: 2.5, unit: 'g/L', costPerUnit: 1.5 },
+            'propiconazole': { rate: 1.0, unit: 'mL/L', costPerUnit: 2.2 },
+            'copper': { rate: 2.5, unit: 'g/L', costPerUnit: 0.9 },
+            'chlorothalonil': { rate: 2.0, unit: 'g/L', costPerUnit: 1.1 },
+            'neem': { rate: 5.0, unit: 'mL/L', costPerUnit: 0.6 }
+        };
+
+        function updateRecommendedDose() {
+            const chem = document.getElementById("chemicalSelect").value;
+            const data = chemRates[chem] || chemRates['mancozeb'];
+            document.getElementById("doseRate").value = data.rate;
+            document.getElementById("doseUnitLabel").textContent = data.unit;
+        }
+
+        function calculateSpecificDosage(e) {
+            e.preventDefault();
+            const crop = document.getElementById("cropSelect").value;
+            const chemKey = document.getElementById("chemicalSelect").value;
+            const equipCap = parseFloat(document.getElementById("equipSelect").value);
+            const areaVal = parseFloat(document.getElementById("areaValue").value);
+            const areaUnit = document.getElementById("areaUnit").value;
+            const doseRate = parseFloat(document.getElementById("doseRate").value);
+
+            // Convert area to Acres
+            let acres = areaVal;
+            if (areaUnit === 'hectare') acres = areaVal * 2.471;
+            if (areaUnit === 'guntha') acres = areaVal / 40.0;
+
+            const chemData = chemRates[chemKey] || chemRates['mancozeb'];
+            const totalWater = acres * 200; // 200 Liters water per acre standard
+            const totalChem = totalWater * doseRate;
+            const dosePerTank = equipCap * doseRate;
+            const estCost = totalChem * chemData.costPerUnit;
+
+            document.getElementById("cropNameBadge").textContent = crop;
+            document.getElementById("waterResult").textContent = `${Math.round(totalWater)} Liters`;
+            document.getElementById("chemResult").textContent = `${totalChem.toFixed(1)} ${chemData.unit.split('/')[0]}`;
+            document.getElementById("pumpDoseResult").textContent = `${dosePerTank.toFixed(1)} ${chemData.unit.split('/')[0]} / ${equipCap}L Tank`;
+            document.getElementById("costResult").textContent = `₹ ${Math.round(estCost)} INR`;
+
+            document.getElementById("calcResult").classList.remove("hidden");
+        }
+        lucide.createIcons();
+    </script>
+</body>
+</html>

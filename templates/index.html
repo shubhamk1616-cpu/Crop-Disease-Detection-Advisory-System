@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Disease Detection & Advisory System | Smart Farming</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50">
+
+    <!-- Hidden File Input -->
+    <input type="file" id="leafFileInput" accept="image/*" class="hidden">
+
+    <!-- Header Navigation -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="/" class="flex items-center gap-3">
+                <div class="bg-emerald-600 text-white p-2 rounded-xl shadow-md">
+                    <i data-lucide="sprout" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-emerald-950 leading-tight">CropProtect AI</h1>
+                    <p class="text-xs text-emerald-600 font-medium">Multi-Crop Disease & Advisory</p>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex items-center gap-8 font-medium text-sm text-gray-700">
+                <a href="/" class="text-emerald-700 font-bold border-b-2 border-emerald-600 pb-1">AI Leaf Scanner</a>
+                <a href="/crops" class="hover:text-emerald-700 transition">Disease Library</a>
+                <a href="/calculator" class="hover:text-emerald-700 transition">Dosage Calculator</a>
+                <button onclick="openModal('licenseModal')" class="hover:text-emerald-700 transition text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-1.5 rounded-lg border border-gray-200">
+                    <i data-lucide="info" class="w-3.5 h-3.5 inline mr-1"></i> Model & License Info
+                </button>
+            </nav>
+
+            <!-- Language & User Controls -->
+            <div class="flex items-center gap-3">
+                <!-- Language Selector: English & Hindi -->
+                <div class="flex items-center gap-1.5 bg-gray-100 px-3 py-1.5 rounded-lg border border-gray-200">
+                    <i data-lucide="languages" class="w-4 h-4 text-emerald-700"></i>
+                    <select id="languageSelect" onchange="onLanguageChange()" class="bg-transparent text-xs font-bold text-gray-800 outline-none cursor-pointer">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी (Hindi)</option>
+                    </select>
+                </div>
+
+                <!-- Guest Buttons -->
+                <div id="authNavBtns" class="flex items-center gap-2">
+                    <button onclick="openModal('loginModal')" class="px-3.5 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 rounded-lg transition border border-emerald-300">Login</button>
+                    <button onclick="openModal('registerModal')" class="px-3.5 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow transition">Sign Up</button>
+                </div>
+
+                <!-- Logged In Profile Nav -->
+                <div id="userProfileNav" class="hidden flex items-center gap-3">
+                    <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">
+                        <i data-lucide="user-check" class="w-4 h-4 text-emerald-700"></i>
+                        <span id="userNameDisplay" class="text-xs font-bold text-emerald-900">Farmer</span>
+                    </div>
+                    <button onclick="logoutUser()" class="text-xs text-red-600 hover:underline font-semibold">Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+        <!-- Hero Banner (Clean, Uncluttered UI) -->
+        <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-green-900 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
+            <div class="max-w-3xl space-y-4 relative z-10">
+                <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight">Crop Disease Detection & Advisory System</h2>
+                <p class="text-emerald-100 text-sm sm:text-base leading-relaxed">
+                    Photograph or upload an infected crop leaf (Corn, Potato, Tomato, Apple, Grape, Pepper Bell). Our CNN model diagnoses plant pathogens in seconds and delivers organic & chemical treatment advice in English & Hindi.
+                </p>
+                <div class="flex flex-wrap gap-2 pt-2">
+                    <span class="text-[11px] font-bold bg-emerald-800/80 text-emerald-200 px-3 py-1 rounded-full border border-emerald-600/40">🌽 Corn (Maize)</span>
+                    <span class="text-[11px] font-bold bg-emerald-800/80 text-emerald-200 px-3 py-1 rounded-full border border-emerald-600/40">🍅 Tomato</span>
+                    <span class="text-[11px] font-bold bg-emerald-800/80 text-emerald-200 px-3 py-1 rounded-full border border-emerald-600/40">🥔 Potato</span>
+                    <span class="text-[11px] font-bold bg-emerald-800/80 text-emerald-200 px-3 py-1 rounded-full border border-emerald-600/40">🍎 Apple</span>
+                    <span class="text-[11px] font-bold bg-emerald-800/80 text-emerald-200 px-3 py-1 rounded-full border border-emerald-600/40">🍇 Grape</span>
+                    <span class="text-[11px] font-bold bg-emerald-800/80 text-emerald-200 px-3 py-1 rounded-full border border-emerald-600/40">🫑 Bell Pepper</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Scanner & Advisory Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Upload & Camera Card (Left Column) -->
+            <div class="lg:col-span-5 agri-card p-6 space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-gray-900 text-base flex items-center gap-2">
+                        <i data-lucide="upload" class="w-5 h-5 text-emerald-600"></i> Upload Crop Leaf Image
+                    </h3>
+                    <span class="text-xs text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">6 Major Crops</span>
+                </div>
+
+                <!-- Drag and Drop Box -->
+                <div id="dropZone" onclick="browseLeafFile()" class="upload-zone rounded-2xl p-6 text-center cursor-pointer flex flex-col items-center justify-center min-h-[220px]">
+                    <div id="uploadPrompt" class="space-y-3">
+                        <div class="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center mx-auto text-emerald-600 shadow-inner">
+                            <i data-lucide="image-plus" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-800 text-sm">Click here to browse leaf image</p>
+                            <p class="text-xs text-gray-500 mt-1">or drag & drop file (JPG, PNG, WEBP)</p>
+                        </div>
+                    </div>
+
+                    <div id="previewContainer" class="hidden w-full relative">
+                        <img id="imagePreview" src="#" alt="Leaf Preview" class="max-h-56 mx-auto rounded-xl object-contain shadow">
+                        <button onclick="resetUpload(); event.stopPropagation();" class="absolute top-2 right-2 bg-red-600 text-white p-1.5 rounded-full hover:bg-red-700 shadow" title="Remove Photo">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Controls: Browse File, Camera Photo, Sample Presets -->
+                <div class="space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="browseLeafFile()" class="flex items-center justify-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs py-2.5 rounded-xl border border-emerald-300 transition">
+                            <i data-lucide="folder-open" class="w-4 h-4 text-emerald-600"></i> Select File
+                        </button>
+                        <button onclick="openCameraModal()" class="flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs py-2.5 rounded-xl border border-gray-300 transition">
+                            <i data-lucide="camera" class="w-4 h-4 text-emerald-600"></i> Take Photo
+                        </button>
+                    </div>
+
+                    <!-- Preset Samples -->
+                    <div class="bg-gray-50 p-3 rounded-xl border border-gray-200 space-y-2">
+                        <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Try Sample Leaf Presets:</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="testSampleLeaf('corn_rust')" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold px-2.5 py-1.5 rounded-lg border border-amber-300">
+                                🌽 Corn Rust
+                            </button>
+                            <button onclick="testSampleLeaf('tomato_blight')" class="text-xs bg-red-100 hover:bg-red-200 text-red-900 font-semibold px-2.5 py-1.5 rounded-lg border border-red-300">
+                                🍅 Tomato Blight
+                            </button>
+                            <button onclick="testSampleLeaf('potato_blight')" class="text-xs bg-orange-100 hover:bg-orange-200 text-orange-900 font-semibold px-2.5 py-1.5 rounded-lg border border-orange-300">
+                                🥔 Potato Blight
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Predict Button -->
+                    <button id="analyzeBtn" onclick="analyzeLeafImage()" disabled class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
+                        <span id="analyzeLoader" class="hidden loader-spinner"></span>
+                        <span id="analyzeBtnText">Detect Disease & Get Advisory</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Diagnosis & Advisory Output Card (Right Column) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Advisory Result Container -->
+                <div id="resultSection" class="hidden agri-card p-6 space-y-6 border-l-4 border-emerald-600">
+                    
+                    <!-- Header Info & Export Button -->
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 pb-4">
+                        <div>
+                            <span id="resSeverity" class="px-3 py-1 rounded-full text-xs font-bold badge-warning">Moderate</span>
+                            <h3 id="resDiseaseName" class="text-2xl font-extrabold text-gray-900 mt-1">Disease Name</h3>
+                            <p id="resCropName" class="text-xs text-gray-500 font-medium">Crop Info</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span id="resConfidence" class="text-sm font-extrabold text-emerald-700 bg-emerald-100 px-3.5 py-1.5 rounded-xl">95.0% Confidence</span>
+                            <button onclick="printDiagnosticReport()" class="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-3 py-1.5 rounded-xl border border-gray-300 transition shadow-sm">
+                                <i data-lucide="printer" class="w-4 h-4 text-emerald-700"></i> Export Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tabs: Symptoms & Organic / Chemical Treatment -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        
+                        <!-- Symptoms & Organic Treatment -->
+                        <div class="bg-gray-50 p-4 rounded-xl space-y-3 border border-gray-200">
+                            <h4 class="font-bold text-gray-900 text-sm flex items-center gap-2">
+                                <i data-lucide="eye" class="w-4 h-4 text-emerald-600"></i> Identified Symptoms
+                            </h4>
+                            <p id="resSymptoms" class="text-xs text-gray-600 leading-relaxed">Symptoms details...</p>
+
+                            <h4 class="font-bold text-emerald-800 text-sm flex items-center gap-2 pt-2">
+                                <i data-lucide="leaf" class="w-4 h-4 text-emerald-600"></i> Organic / Eco Solution
+                            </h4>
+                            <p id="resOrganic" class="text-xs text-gray-700 leading-relaxed font-medium">Organic treatment...</p>
+                        </div>
+
+                        <!-- Chemical Treatment & Prevention -->
+                        <div class="bg-emerald-50/50 p-4 rounded-xl space-y-3 border border-emerald-200">
+                            <h4 class="font-bold text-emerald-950 text-sm flex items-center gap-2">
+                                <i data-lucide="flask-conical" class="w-4 h-4 text-emerald-700"></i> Chemical Treatment
+                            </h4>
+                            <p id="resChemical" class="text-xs text-gray-800 leading-relaxed">Chemical treatment...</p>
+
+                            <h4 class="font-bold text-gray-900 text-sm flex items-center gap-2 pt-2">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700"></i> Preventive Measures
+                            </h4>
+                            <p id="resPrevention" class="text-xs text-gray-700 leading-relaxed">Prevention info...</p>
+                        </div>
+                    </div>
+
+                    <!-- Recommended Pesticides List -->
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-xs text-gray-700 uppercase tracking-wider">Recommended Pesticides / Fungicides</h4>
+                        <ul id="resPesticides" class="flex flex-wrap gap-2">
+                            <!-- Populated dynamically -->
+                        </ul>
+                    </div>
+
+                    <!-- Probability Chart -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 space-y-2">
+                        <h4 class="font-bold text-xs text-gray-800">AI Model Confidence Distribution (Top-3)</h4>
+                        <canvas id="probabilityChart" class="max-h-48"></canvas>
+                    </div>
+                </div>
+
+                <!-- Empty State Prompt -->
+                <div id="emptyResultPrompt" class="agri-card p-10 text-center space-y-4">
+                    <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto text-emerald-600">
+                        <i data-lucide="scan-line" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-800 text-lg">Awaiting Crop Leaf Input</h3>
+                    <p class="text-sm text-gray-500 max-w-md mx-auto">
+                        Upload or photograph a leaf of <strong>Corn, Potato, Tomato, Apple, Grape, or Pepper Bell</strong> to detect diseases and receive English & Hindi advisory.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scan History Section for Logged-In Users -->
+        <div id="historySection" class="hidden agri-card p-6 space-y-4">
+            <h3 class="font-bold text-gray-900 text-lg flex items-center gap-2">
+                <i data-lucide="history" class="w-5 h-5 text-emerald-600"></i> Your Saved Crop Scans & History
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-100 text-xs font-bold text-gray-600 uppercase border-b">
+                            <th class="px-4 py-3">Crop</th>
+                            <th class="px-4 py-3">Diagnosed Disease</th>
+                            <th class="px-4 py-3">Confidence</th>
+                            <th class="px-4 py-3">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-6 text-xs text-center border-t border-gray-800 mt-12 space-y-2">
+        <p>© 2026 CropProtect AI | English & Hindi Advisory System</p>
+        <p class="text-gray-500 text-[11px]">
+            Model trained on Kaggle Dataset: 
+            <a href="https://www.kaggle.com/datasets/salmasyed1360/plant-diseases-100k-labelled-images" target="_blank" class="text-emerald-400 underline hover:text-emerald-300">salmasyed1360/plant-diseases-100k-labelled-images</a>
+        </p>
+    </footer>
+
+    <!-- Dedicated Model & Dataset License Modal -->
+    <div id="licenseModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 space-y-5 text-xs">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-bold text-lg text-gray-900 flex items-center gap-2">
+                    <i data-lucide="file-check" class="w-5 h-5 text-emerald-600"></i> Model Scope & Dataset License Info
+                </h3>
+                <button onclick="closeModal('licenseModal')" class="text-gray-500 hover:text-gray-700"><i data-lucide="x"></i></button>
+            </div>
+            
+            <div class="space-y-3 text-gray-600 leading-relaxed">
+                <h4 class="font-bold text-emerald-900 text-sm">🌿 Supported Crops:</h4>
+                <p>This Deep Learning model is specifically trained for the following crops:</p>
+                <div class="grid grid-cols-2 gap-2 font-semibold text-gray-800">
+                    <div class="bg-gray-50 p-2 rounded border">🌽 Corn (Maize)</div>
+                    <div class="bg-gray-50 p-2 rounded border">🍅 Tomato</div>
+                    <div class="bg-gray-50 p-2 rounded border">🥔 Potato</div>
+                    <div class="bg-gray-50 p-2 rounded border">🍎 Apple</div>
+                    <div class="bg-gray-50 p-2 rounded border">🍇 Grape</div>
+                    <div class="bg-gray-50 p-2 rounded border">🫑 Bell Pepper</div>
+                </div>
+
+                <h4 class="font-bold text-emerald-900 text-sm pt-2">📊 Dataset Attribution:</h4>
+                <p>Trained using Kaggle Dataset: <strong>salmasyed1360/plant-diseases-100k-labelled-images</strong> (Over 100,000 labelled plant leaf images across healthy and diseased classes).</p>
+
+                <h4 class="font-bold text-emerald-900 text-sm pt-2">⚖️ Copyright & Disclaimer:</h4>
+                <p>This system provides AI-driven advisory for agricultural guidance. For large-scale outbreaks, consult local Krishi Vigyan Kendra (KVK) officers.</p>
+            </div>
+
+            <button onclick="closeModal('licenseModal')" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl">Close Info</button>
+        </div>
+    </div>
+
+    <!-- Camera Modal -->
+    <div id="cameraModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-gray-900">Live Camera Photo Capture</h3>
+                <button onclick="closeCameraModal()" class="text-gray-500 hover:text-gray-700"><i data-lucide="x"></i></button>
+            </div>
+            <video id="webcamVideo" autoplay playsinline class="w-full rounded-xl bg-black aspect-video object-cover"></video>
+            <button onclick="capturePhoto()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">Capture & Analyze Leaf</button>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-5">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-lg text-gray-900">Farmer Login</h3>
+                <button onclick="closeModal('loginModal')" class="text-gray-500 hover:text-gray-700"><i data-lucide="x"></i></button>
+            </div>
+            
+            <div id="loginSuccess" class="hidden bg-emerald-50 text-emerald-800 text-xs font-semibold p-3 rounded-lg border border-emerald-200"></div>
+            <div id="loginError" class="hidden bg-red-50 text-red-700 text-xs font-semibold p-3 rounded-lg border border-red-200"></div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="font-semibold text-gray-700 block mb-1">Email Address</label>
+                    <input type="email" id="loginEmail" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div>
+                    <label class="font-semibold text-gray-700 block mb-1">Password</label>
+                    <input type="password" id="loginPassword" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="rememberMe" class="w-4 h-4 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-gray-600 font-medium">Remember Me (Save Credentials)</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow transition text-sm">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-5">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-lg text-gray-900">Create Farmer Account</h3>
+                <button onclick="closeModal('registerModal')" class="text-gray-500 hover:text-gray-700"><i data-lucide="x"></i></button>
+            </div>
+
+            <div id="regError" class="hidden bg-red-50 text-red-700 text-xs font-semibold p-3 rounded-lg border border-red-200"></div>
+
+            <form id="regForm" onsubmit="handleRegister(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="font-semibold text-gray-700 block mb-1">Full Name</label>
+                    <input type="text" id="regFullName" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div>
+                    <label class="font-semibold text-gray-700 block mb-1">Email Address</label>
+                    <input type="email" id="regEmail" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div>
+                    <label class="font-semibold text-gray-700 block mb-1">Password</label>
+                    <input type="password" id="regPassword" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow transition text-sm">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- App JS -->
+    <script src="/static/js/app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
